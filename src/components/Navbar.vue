@@ -67,7 +67,7 @@ const lastRest = "mmar".split("");
 
 const navItems = [
   { id: "hero", num: "01", label: "Main" },
-  { id: "about", num: "02", label: "About" },
+  { id: "services", num: "02", label: "Services" },
   { id: "projects", num: "03", label: "Work" },
   { id: "contact", num: "04", label: "Contact" },
 ];
@@ -75,7 +75,7 @@ const navItems = [
 const itemRefs = ref({});
 const magnetOffsets = reactive({
   hero: { x: 0, y: 0 },
-  about: { x: 0, y: 0 },
+  services: { x: 0, y: 0 },
   projects: { x: 0, y: 0 },
   contact: { x: 0, y: 0 },
 });
@@ -516,7 +516,7 @@ onUnmounted(() => {
 
         <div class="mobile-drawer-footer font-mono">
           <a href="mailto:hammarrx@gmail.com" class="mobile-email">hammarrx@gmail.com</a>
-          <span>ZURICH / BASEL, CH</span>
+          <span>KIEL, GERMANY</span>
         </div>
       </div>
     </div>

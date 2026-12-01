@@ -36,6 +36,7 @@
 html {
   /* Smooth scrolling is handled by Lenis in src/motion.js */
   scroll-behavior: auto;
+  overflow-x: clip;
   background-color: var(--paper);
   color: var(--ink);
   font-family: var(--font-display);
@@ -78,7 +79,7 @@ body {
   z-index: 0;
 }
 
-#about,
+#services,
 #projects,
 #contact {
   --stack-radius: 24px;
@@ -91,15 +92,19 @@ body {
   border-radius: var(--stack-radius) var(--stack-radius) 0 0;
 }
 
-#projects {
+#services {
   z-index: 2;
 }
 
-#contact {
+#projects {
   z-index: 3;
 }
 
-#about::before,
+#contact {
+  z-index: 4;
+}
+
+#services::before,
 #projects::before,
 #contact::before {
   content: "";
@@ -114,7 +119,7 @@ body {
 }
 
 @media (max-width: 640px) {
-  #about,
+  #services,
   #projects,
   #contact {
     --stack-radius: 16px;
@@ -129,6 +134,33 @@ body {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-2);
+}
+
+.section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--ink);
+}
+
+.section-num {
+  color: var(--brand);
+}
+
+.section-sep {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .section-eyebrow {
+    font-size: 10px;
+    gap: 0.4rem;
+  }
 }
 
 /* Floating Pill Header */

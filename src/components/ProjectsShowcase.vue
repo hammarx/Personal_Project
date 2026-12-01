@@ -15,7 +15,11 @@ const filteredProjects = computed(() => {
   <section id="projects" class="projects-section">
     <div class="projects-header">
       <div v-reveal>
-        <span class="tag-badge">// 03 — SELECTED WORK</span>
+        <span class="tag-badge section-eyebrow">
+          <span class="section-num">// 03</span>
+          <span class="section-sep">—</span>
+          <span>SELECTED WORK</span>
+        </span>
         <h2 class="projects-title font-display">
           Crafted with <span class="title-accent">intent.</span>
         </h2>

@@ -1,6 +1,6 @@
-# Swiss Editorial Portfolio & Studio (Vue 3 + Vite)
+# Editorial Portfolio & Studio (Vue 3 + Vite)
 
-A modern, high-contrast creative studio & developer portfolio inspired by the Swiss digital editorial aesthetic of [sbwebdesign.ch/contact](https://sbwebdesign.ch/contact).
+A modern, high-contrast creative studio & developer portfolio built around a digital editorial aesthetic.
 
 Built with **Vue 3 (Composition API)**, **Vite**, **Bricolage Grotesque**, **JetBrains Mono**, **HTML5 Canvas**, **GSAP ScrollTrigger**, and **Lenis**.
 
@@ -13,10 +13,10 @@ Built with **Vue 3 (Composition API)**, **Vite**, **Bricolage Grotesque**, **Jet
    - **CSS Grid Mirror Input Pattern:** Uses `.slot` with `.slot__mirror` and `.slot__input` so inputs dynamically resize to the exact width of typed text with zero layout shifts.
    - **Pill Selectors:** Instant reactive selection for project scope and budget with electric blue accent states.
    - **Real-Time Validation:** Emerald green indicator for valid email (`#14b87a`), neon coral shake animation for missing required fields (`#ff5b2e`).
-   - **Bilingual Switcher:** Instant one-click toggle between English and German (DE/EN) honoring the Swiss roots.
+   - **Bilingual Switcher:** Instant one-click toggle between English and German (DE/EN).
    - **Celebratory Confetti & Summary Modal:** Fires confetti on submission and generates a project summary card with a "Copy to Clipboard" utility.
 
-2. **Visual Contrast & Swiss Design System:**
+2. **Visual Contrast & Design System:**
    - **Warm paper canvas:** Tactile linen background (`#f3f0e7`) with a matching minimal footer.
    - **Palette:** Electric cobalt blue (`#3a1fff`), carbon ink (`#121212`), warm gray dividers, and neon accents.
    - **Typography Hierarchy:** Editorial grotesque (`Bricolage Grotesque`) paired with technical monospace metadata (`JetBrains Mono`).
@@ -81,7 +81,7 @@ portfolio project/
 │   ├── main.js                  # App bootstrap + global v-reveal directive
 │   ├── motion.js                # Lenis + GSAP ScrollTrigger integration
 │   ├── App.vue                  # Root layout
-│   ├── style.css                # Swiss design tokens, motion tokens, reveal primitives
+│   ├── style.css                # design tokens, motion tokens, reveal primitives
 │   ├── directives/
 │   │   └── reveal.js            # IntersectionObserver-based v-reveal directive
 │   ├── data/

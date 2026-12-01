@@ -129,7 +129,11 @@ function resetForm() {
     <!-- Section Meta Header -->
     <div class="contact-header">
       <div class="header-left">
-        <span class="tag-badge">// 04 — {{ lang === 'de' ? 'KONTAKT' : 'GET IN TOUCH' }}</span>
+        <span class="tag-badge section-eyebrow">
+          <span class="section-num">// 04</span>
+          <span class="section-sep">—</span>
+          <span>{{ lang === 'de' ? 'KONTAKT' : 'GET IN TOUCH' }}</span>
+        </span>
         <h2 class="massive-headline">
           {{ lang === 'de' ? 'Sag' : 'Say' }}
           <span class="headline-accent">{{ lang === 'de' ? 'hallo.' : 'hello.' }}</span>
@@ -277,12 +281,12 @@ function resetForm() {
           <span
             :class="['slot', 'slot--mail', { 'is-valid': isEmailValid, 'is-wrong': errors.email }]"
           >
-            <span class="slot__mirror" aria-hidden="true">{{ form.email || (lang === 'de' ? 'deine@mail.ch' : 'your@email.com') }}</span>
+            <span class="slot__mirror" aria-hidden="true">{{ form.email || (lang === 'de' ? 'deine@mail.de' : 'your@email.com') }}</span>
             <input
               v-model="form.email"
               type="email"
               class="slot__input"
-              :placeholder="lang === 'de' ? 'deine@mail.ch' : 'your@email.com'"
+              :placeholder="lang === 'de' ? 'deine@mail.de' : 'your@email.com'"
               required
             />
           </span>.

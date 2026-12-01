@@ -5,7 +5,7 @@ import Navbar from "./components/Navbar.vue";
 import ScrollExperience from "./components/ScrollExperience.vue";
 import HeroSection from "./components/HeroSection.vue";
 import ProjectsShowcase from "./components/ProjectsShowcase.vue";
-import AboutSection from "./components/AboutSection.vue";
+import ServicesSection from "./components/ServicesSection.vue";
 import ConversationalForm from "./components/ConversationalForm.vue";
 
 const isAppReady = ref(false);
@@ -32,8 +32,8 @@ function onLoaded() {
       <!-- 01: Main / Hero Section -->
       <HeroSection />
 
-      <!-- 02: About & Ethos -->
-      <AboutSection />
+      <!-- 02: Services & Strategy / Ethos + Capability Console -->
+      <ServicesSection />
 
       <!-- 03: Work / Projects Showcase -->
       <ProjectsShowcase />

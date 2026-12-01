@@ -4,10 +4,12 @@ import { gsap, ScrollTrigger } from '../motion'
 
 const sections = [
   { id: 'hero', num: '01', label: 'MAIN' },
-  { id: 'about', num: '02', label: 'ETHOS' },
+  { id: 'services', num: '02', label: 'SERVICES & STRATEGY' },
   { id: 'projects', num: '03', label: 'WORK' },
   { id: 'contact', num: '04', label: 'CONTACT' }
 ]
+
+const railTotal = String(sections.length).padStart(2, '0')
 
 const currentIndex = ref(0)
 
@@ -189,7 +191,7 @@ onUnmounted(() => {
     <div class="chapter-rail font-mono">
       <span ref="railCurrentEl" class="rail-current">01</span>
       <span class="rail-track"><span ref="railFillEl"></span></span>
-      <span class="rail-total">04</span>
+      <span class="rail-total">{{ railTotal }}</span>
     </div>
 
     <div ref="flashEl" class="chapter-flash">

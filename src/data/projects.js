@@ -15,7 +15,7 @@ export const projects = [
     title: 'Monolith Brand & Studio',
     category: 'Creative Tech',
     year: '2025',
-    description: 'Bespoke editorial website for a Zurich design consultancy with custom WebGL shaders, fluid type scales, and tactile page transitions.',
+    description: 'Bespoke editorial website for a Kiel design consultancy with custom WebGL shaders, fluid type scales, and tactile page transitions.',
     stack: ['Vue 3', 'Three.js', 'Vite', 'CSS Grid'],
     link: '#',
     accent: '#ff5b2e',

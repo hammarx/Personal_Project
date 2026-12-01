@@ -42,7 +42,13 @@ onUnmounted(() => {
   <section id="hero" class="hero-section">
     <div class="hero-inner">
       <div class="hero-meta">
-        <p class="hero-eyebrow font-mono" v-reveal>HUSSEIN AMMAR — CREATIVE ENGINEER / ZURICH</p>
+        <p class="hero-eyebrow font-mono" v-reveal>
+          <span class="eyebrow-name">HUSSEIN AMMAR</span>
+          <span class="eyebrow-sep">—</span>
+          <span class="eyebrow-role">CIVIL &amp; SOFTWARE ENGINEER</span>
+          <span class="eyebrow-sep">/</span>
+          <span class="eyebrow-loc">KIEL</span>
+        </p>
         <span class="hero-index font-mono" v-reveal="{ delay: 80 }">01 / MAIN</span>
       </div>
 
@@ -69,8 +75,9 @@ onUnmounted(() => {
       </h1>
 
       <p class="hero-intro font-display" v-reveal="{ delay: 280 }">
-        Computer science engineer and creative developer. I turn complex ideas into clear,
-        tactile interfaces that load fast and feel alive.
+        Civil and software engineer building digital platforms for social justice, legal
+        advocacy, and the people behind the cases. I turn complex, high-stakes problems
+        into clear, tactile interfaces that load fast and feel human.
       </p>
 
       <div class="hero-actions" v-reveal="{ delay: 360 }">
@@ -83,7 +90,7 @@ onUnmounted(() => {
       </div>
 
       <div class="hero-foot font-mono" v-reveal="{ delay: 440 }">
-        <button class="scroll-hint" type="button" @click="scrollTo('about')">
+        <button class="scroll-hint" type="button" @click="scrollTo('services')">
           SCROLL <span aria-hidden="true">&darr;</span>
         </button>
       </div>
@@ -117,11 +124,35 @@ onUnmounted(() => {
 }
 
 .hero-eyebrow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
   margin: 0;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--ink);
+}
+
+.eyebrow-role {
+  color: var(--brand);
+}
+
+.eyebrow-sep {
   color: var(--ink-3);
+  font-weight: 500;
+}
+
+.eyebrow-loc {
+  color: var(--ink-2);
+}
+
+@media (max-width: 640px) {
+  .hero-eyebrow {
+    font-size: 10px;
+    gap: 0.4rem;
+  }
 }
 
 .hero-index {
