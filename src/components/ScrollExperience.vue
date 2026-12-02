@@ -15,7 +15,6 @@ const currentIndex = ref(0)
 
 const progressEl = ref(null)
 const railFillEl = ref(null)
-const railCurrentEl = ref(null)
 const flashEl = ref(null)
 const flashNumberEl = ref(null)
 const flashNameEl = ref(null)
@@ -46,9 +45,6 @@ function updateProgress(self) {
   if (!hasInitialized) {
     hasInitialized = true
     currentIndex.value = nextIndex
-    if (railCurrentEl.value) {
-      railCurrentEl.value.textContent = sections[nextIndex].num
-    }
     return
   }
 
@@ -58,23 +54,10 @@ function updateProgress(self) {
 function activate(index) {
   if (currentIndex.value === index) return
 
-  const previous = currentIndex.value
   currentIndex.value = index
   const section = sections[index]
 
-  if (railCurrentEl.value) {
-    railCurrentEl.value.textContent = section.num
-  }
-
   if (reduceMotion) return
-
-  if (railCurrentEl.value) {
-    gsap.fromTo(
-      railCurrentEl.value,
-      { yPercent: previous < index ? 80 : -80, opacity: 0 },
-      { yPercent: 0, opacity: 1, duration: 0.4, ease: 'power3.out' }
-    )
-  }
 
   if (flashNumberEl.value) flashNumberEl.value.textContent = section.num
   if (flashNameEl.value) flashNameEl.value.textContent = section.label
@@ -187,7 +170,7 @@ onUnmounted(() => {
     </div>
 
     <div class="chapter-rail font-mono">
-      <span ref="railCurrentEl" class="rail-current">01</span>
+      <span class="rail-current">01</span>
       <span class="rail-track"><span ref="railFillEl"></span></span>
       <span class="rail-total">{{ railTotal }}</span>
     </div>

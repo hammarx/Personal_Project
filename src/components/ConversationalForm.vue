@@ -14,7 +14,7 @@ const services = computed(() =>
 
 const budgets = computed(() =>
   lang.value === 'de'
-    ? ['unter 2.5k CHF', '2.5–5k CHF', '5–10k CHF', 'über 10k CHF', 'weiss noch nicht']
+    ? ['unter 2,5k €', '2,5–5k €', '5–10k €', 'über 10k €', 'weiß noch nicht']
     : ['< $3,000', '$3k–$6k', '$6k–$12k', '$12k+', 'Let’s discuss']
 )
 
