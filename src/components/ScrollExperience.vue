@@ -143,14 +143,12 @@ onMounted(() => {
           yPercent: 12,
           scale: 0.94,
           transformOrigin: '50% 0%',
-          '--stack-radius': '56px',
-          '--stack-shadow': '0.28'
+          '--stack-radius': '56px'
         },
         {
           yPercent: 0,
           scale: 1,
           '--stack-radius': target,
-          '--stack-shadow': '0.08',
           ease: 'none'
         },
         0

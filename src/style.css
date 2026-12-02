@@ -83,7 +83,7 @@ body {
 #projects,
 #contact {
   --stack-radius: 24px;
-  --stack-shadow: 0.08;
+  --stack-shadow: 0.05;
   position: relative;
   margin-top: -4rem;
   z-index: 1;
@@ -111,9 +111,8 @@ body {
   position: absolute;
   inset: 0 calc(50% - 50vw);
   background-color: var(--paper);
-  border-top: 1px solid var(--line);
   border-radius: inherit;
-  box-shadow: 0 -18px 48px rgba(18, 18, 18, var(--stack-shadow));
+  box-shadow: 0 -16px 42px rgba(74, 58, 36, var(--stack-shadow));
   z-index: -1;
   pointer-events: none;
 }

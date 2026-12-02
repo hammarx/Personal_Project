@@ -1,103 +1,212 @@
 <script setup>
 import { ref, computed } from 'vue'
-import confetti from 'canvas-confetti'
 
-const lang = ref('en') // 'en' | 'de'
+const FORM_ENDPOINT =
+  import.meta.env.VITE_FORM_ENDPOINT || 'https://formsubmit.co/ajax/hammarrx@gmail.com'
 
-const services = computed(() => {
-  return lang.value === 'de'
+const lang = ref('en')
+
+const services = computed(() =>
+  lang.value === 'de'
     ? ['Onepager', 'Website', 'Web-App + Backend', 'Etwas anderes']
     : ['Web Application', 'Marketing Website', 'Full-Stack Platform', 'Design & Code']
-})
+)
 
-const budgets = computed(() => {
-  return lang.value === 'de'
+const budgets = computed(() =>
+  lang.value === 'de'
     ? ['unter 2.5k CHF', '2.5–5k CHF', '5–10k CHF', 'über 10k CHF', 'weiss noch nicht']
     : ['< $3,000', '$3k–$6k', '$6k–$12k', '$12k+', 'Let’s discuss']
-})
+)
+
+const copy = computed(() =>
+  lang.value === 'de'
+    ? {
+        eyebrow: 'KONTAKT',
+        title: 'Sag',
+        accent: 'hallo.',
+        lede: 'Erzähl mir kurz, was du vorhast. Ich melde mich innerhalb von 24 Stunden zurück.',
+        name: 'Mein Name ist',
+        namePlaceholder: 'Wie darf ich dich nennen?',
+        nameError: 'Bitte gib deinen Namen ein.',
+        company: 'Ich komme von',
+        companyPlaceholder: 'Firma oder Projekt (optional)',
+        service: 'Ich brauche',
+        budget: 'Mein Budget liegt bei',
+        timeline: 'Ich wäre fertig bis',
+        timelinePlaceholder: 'z. B. Frühling 2027',
+        email: 'Du erreichst mich unter',
+        emailPlaceholder: 'deine@email.de',
+        emailError: 'Bitte gib eine gültige E-Mail-Adresse ein.',
+        emailOk: 'E-Mail sieht gut aus.',
+        notes: 'Und sonst noch?',
+        notesPlaceholder: 'Ziele, Ideen, Tech-Stack oder einfach dein Chaoss …',
+        submit: 'Anfrage senden',
+        sending: 'Wird gesendet …',
+        privacy: 'Keine Newsletter. Kein Spam. Nur eine Antwort von mir.',
+        submitFailed: 'Die Anfrage konnte gerade nicht gesendet werden.',
+        directEmail: 'Schreib mir direkt.',
+        activationPending: 'Die einmalige E-Mail-Aktivierung steht noch aus.',
+        successTag: 'ANFRAGE ERHALTEN',
+        successTitle: 'Danke,',
+        successDesc: 'Deine Nachricht ist angekommen. Ich schaue sie mir an und melde mich innerhalb von 24 Stunden.',
+        summaryService: 'SERVICE',
+        summaryBudget: 'BUDGET',
+        summaryTimeline: 'TIMELINE',
+        summaryEmail: 'E-MAIL',
+        summaryNotes: 'NOTIZEN',
+        copySummary: 'Zusammenfassung kopieren',
+        copied: 'Kopiert! ✓',
+        reset: 'Neue Anfrage schreiben',
+        flexible: 'Flexibel',
+      }
+    : {
+        eyebrow: 'GET IN TOUCH',
+        title: 'Say',
+        accent: 'hello.',
+        lede: 'Tell me briefly what you have in mind. I’ll get back to you within 24 hours.',
+        name: 'My name is',
+        namePlaceholder: 'What should I call you?',
+        nameError: 'Please enter your name.',
+        company: 'I’m coming from',
+        companyPlaceholder: 'Company or project (optional)',
+        service: 'I’m looking for',
+        budget: 'With a budget of',
+        timeline: 'Ideally finished by',
+        timelinePlaceholder: 'e.g. spring 2027',
+        email: 'You can reach me at',
+        emailPlaceholder: 'your@email.com',
+        emailError: 'Please enter a valid email address.',
+        emailOk: 'Email looks good.',
+        notes: 'Anything else?',
+        notesPlaceholder: 'Goals, ideas, tech stack, or simply the chaos behind it …',
+        submit: 'Send inquiry',
+        sending: 'Sending …',
+        privacy: 'No newsletter. No spam. Just a reply from me.',
+        submitFailed: 'Your inquiry could not be sent right now.',
+        directEmail: 'Email me directly.',
+        activationPending: 'One-time email activation is still pending.',
+        successTag: 'INQUIRY RECEIVED',
+        successTitle: 'Thank you,',
+        successDesc: 'Your message arrived safely. I’ll review it and get back to you within 24 hours.',
+        summaryService: 'SERVICE',
+        summaryBudget: 'BUDGET',
+        summaryTimeline: 'TIMELINE',
+        summaryEmail: 'EMAIL',
+        summaryNotes: 'NOTES',
+        copySummary: 'Copy summary',
+        copied: 'Copied! ✓',
+        reset: 'Write another inquiry',
+        flexible: 'Flexible',
+      }
+)
 
 const form = ref({
   name: '',
   company: '',
-  service: 'Web Application',
-  budget: '$3k–$6k',
+  service: services.value[0],
+  budget: budgets.value[1],
   timeline: '',
   email: '',
-  notes: ''
+  notes: '',
 })
 
-// Set initial service/budget based on language
-function switchLang(newLang) {
-  lang.value = newLang
-  form.value.service = services.value[0]
-  form.value.budget = budgets.value[1]
-}
-
-const errors = ref({
-  name: false,
-  email: false
-})
-
+const errors = ref({ name: false, email: false })
 const isSubmitting = ref(false)
 const isSubmitted = ref(false)
 const submissionSummary = ref(null)
+const copied = ref(false)
+const submitError = ref('')
 
 const isEmailValid = computed(() => {
   if (!form.value.email) return false
-  const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  return re.test(form.value.email)
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.value.email)
 })
 
-function selectService(s) {
-  form.value.service = s
+const mailtoFallback = computed(() => {
+  const subject = `New inquiry from ${form.value.name || 'your website'}`
+  const body = [
+    `Name: ${form.value.name}`,
+    `Company: ${form.value.company || '—'}`,
+    `Service: ${form.value.service}`,
+    `Budget: ${form.value.budget}`,
+    `Timeline: ${form.value.timeline || 'Flexible'}`,
+    `Email: ${form.value.email}`,
+    '',
+    form.value.notes || '',
+  ].join('\n')
+
+  return `mailto:hammarrx@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+})
+
+function switchLang(next) {
+  lang.value = next
+  form.value.service = services.value[0]
+  form.value.budget = budgets.value[1]
+  errors.value.name = false
+  errors.value.email = false
+  submitError.value = ''
 }
 
-function selectBudget(b) {
-  form.value.budget = b
+function selectService(service) {
+  form.value.service = service
 }
 
-function triggerShake(field) {
-  errors.value[field] = true
-  setTimeout(() => {
-    errors.value[field] = false
-  }, 500)
+function selectBudget(budget) {
+  form.value.budget = budget
 }
 
-function handleSubmit() {
-  let hasError = false
+async function handleSubmit() {
+  errors.value.name = !form.value.name.trim()
+  errors.value.email = !isEmailValid.value
 
-  if (!form.value.name.trim()) {
-    triggerShake('name')
-    hasError = true
-  }
+  if (errors.value.name || errors.value.email) return
 
-  if (!form.value.email.trim() || !isEmailValid.value) {
-    triggerShake('email')
-    hasError = true
-  }
-
-  if (hasError) return
-
+  submitError.value = ''
   isSubmitting.value = true
 
-  setTimeout(() => {
-    isSubmitting.value = false
-    isSubmitted.value = true
-    submissionSummary.value = { ...form.value }
-
-    // Fire celebratory confetti!
-    confetti({
-      particleCount: 110,
-      spread: 70,
-      origin: { y: 0.65 },
-      colors: ['#3a1fff', '#ff5b2e', '#14b87a', '#121212']
+  try {
+    const response = await fetch(FORM_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        _subject: `New inquiry from ${form.value.name}`,
+        _replyto: form.value.email,
+        _template: 'table',
+        name: form.value.name,
+        company: form.value.company,
+        service: form.value.service,
+        budget: form.value.budget,
+        timeline: form.value.timeline,
+        email: form.value.email,
+        message: form.value.notes,
+      }),
     })
-  }, 600)
+
+    const data = await response.json()
+
+    // FormSubmit returns HTTP 200 even for errors, and success comes back as a string.
+    if (String(data.success) !== 'true') {
+      const message = String(data.message || '')
+      throw new Error(
+        /activation/i.test(message) ? copy.value.activationPending : copy.value.submitFailed
+      )
+    }
+
+    submissionSummary.value = { ...form.value }
+    isSubmitted.value = true
+  } catch (error) {
+    submitError.value = error.message || copy.value.submitFailed
+  } finally {
+    isSubmitting.value = false
+  }
 }
 
-const copied = ref(false)
-function copySummary() {
+async function copySummary() {
   if (!submissionSummary.value) return
+
   const s = submissionSummary.value
   const text = `Inquiry from ${s.name} (${s.company || 'Individual'}):
 Email: ${s.email}
@@ -106,290 +215,219 @@ Budget: ${s.budget}
 Timeline: ${s.timeline || 'Flexible'}
 Notes: ${s.notes || 'None'}`
 
-  navigator.clipboard.writeText(text).then(() => {
+  try {
+    await navigator.clipboard.writeText(text)
     copied.value = true
     setTimeout(() => {
       copied.value = false
     }, 2000)
-  })
+  } catch {
+    copied.value = false
+  }
 }
 
 function resetForm() {
   isSubmitted.value = false
-  form.value.name = ''
-  form.value.company = ''
-  form.value.timeline = ''
-  form.value.email = ''
-  form.value.notes = ''
+  form.value = {
+    name: '',
+    company: '',
+    service: services.value[0],
+    budget: budgets.value[1],
+    timeline: '',
+    email: '',
+    notes: '',
+  }
+  errors.value.name = false
+  errors.value.email = false
+  submitError.value = ''
 }
 </script>
 
 <template>
   <section id="contact" class="contact-section">
-    <!-- Section Meta Header -->
-    <div class="contact-header">
-      <div class="header-left">
-        <span class="tag-badge section-eyebrow">
-          <span class="section-num">// 04</span>
-          <span class="section-sep">—</span>
-          <span>{{ lang === 'de' ? 'KONTAKT' : 'GET IN TOUCH' }}</span>
-        </span>
-        <h2 class="massive-headline">
-          {{ lang === 'de' ? 'Sag' : 'Say' }}
-          <span class="headline-accent">{{ lang === 'de' ? 'hallo.' : 'hello.' }}</span>
-        </h2>
-      </div>
-
-      <!-- Language Switcher Pill -->
-      <div class="lang-switcher font-mono">
-        <button
-          type="button"
-          :class="['lang-btn', { 'is-active': lang === 'en' }]"
-          @click="switchLang('en')"
-        >
-          EN
-        </button>
-        <button
-          type="button"
-          :class="['lang-btn', { 'is-active': lang === 'de' }]"
-          @click="switchLang('de')"
-        >
-          DE
-        </button>
-      </div>
-    </div>
-
-    <!-- 4-Column Quick-Info Strip -->
-    <div class="quick-info-grid hairline-strip">
-      <div class="info-cell">
-        <span class="info-label tag-badge">E-MAIL</span>
-        <a href="mailto:hammarrx@gmail.com" class="info-value info-link">
-          hammarrx@gmail.com
-        </a>
-      </div>
-
-      <div class="info-cell">
-        <span class="info-label tag-badge">SOCIAL</span>
-        <div class="social-links font-display">
-          <a href="https://github.com" target="_blank" rel="noreferrer" class="social-link">GitHub ↗</a>
-          <a href="https://linkedin.com" target="_blank" rel="noreferrer" class="social-link">LinkedIn ↗</a>
-          <a href="https://x.com" target="_blank" rel="noreferrer" class="social-link">X / Twitter ↗</a>
-        </div>
-      </div>
-
-      <div class="info-cell">
-        <span class="info-label tag-badge">{{ lang === 'de' ? 'STANDORT' : 'LOCATION' }}</span>
-        <span class="info-value">Kiel, Germany</span>
-      </div>
-
-      <div class="info-cell">
-        <span class="info-label tag-badge">{{ lang === 'de' ? 'ANTWORTZEIT' : 'RESPONSE TIME' }}</span>
-        <span class="info-value info-highlight">
-          <span class="pulse-dot"></span>
-          &lt; 24 {{ lang === 'de' ? 'Stunden' : 'hours' }}
-        </span>
-      </div>
-    </div>
-
-    <!-- Conversational Mad-Libs Form -->
-    <div class="form-container">
-      <form v-if="!isSubmitted" @submit.prevent="handleSubmit" novalidate>
-        <p class="mad-libs-text font-display">
-          <!-- Greeting & Name -->
-          <span>{{ lang === 'de' ? 'Hallo, ich bin' : 'Hello, I am' }}</span>
-          
-          <span
-            :class="['slot', { 'is-wrong': errors.name, 'is-filled': form.name.length > 0 }]"
-          >
-            <span class="slot__mirror" aria-hidden="true">{{ form.name || (lang === 'de' ? 'dein Name' : 'your name') }}</span>
-            <input
-              v-model="form.name"
-              type="text"
-              class="slot__input"
-              :placeholder="lang === 'de' ? 'dein Name' : 'your name'"
-              required
-            />
+    <div class="contact-shell">
+      <header class="contact-head">
+        <div class="head-copy">
+          <span class="tag-badge section-eyebrow">
+            <span class="section-num">// 04</span>
+            <span class="section-sep">—</span>
+            <span>{{ copy.eyebrow }}</span>
           </span>
-
-          <!-- Company -->
-          <span>{{ lang === 'de' ? 'von' : 'from' }}</span>
-
-          <span class="slot">
-            <span class="slot__mirror" aria-hidden="true">{{ form.company || (lang === 'de' ? 'deiner Firma / Projekt' : 'company / brand') }}</span>
-            <input
-              v-model="form.company"
-              type="text"
-              class="slot__input"
-              :placeholder="lang === 'de' ? 'deiner Firma / Projekt' : 'company / brand'"
-            />
-          </span>.
-
-          <!-- Need / Service Type -->
-          <span class="break-clause">
-            {{ lang === 'de' ? 'Ich brauche' : 'I am looking for' }}
-          </span>
-
-          <span class="pills-group">
-            <button
-              v-for="s in services"
-              :key="s"
-              type="button"
-              :class="['pill-option', { 'is-active': form.service === s }]"
-              @click="selectService(s)"
-            >
-              {{ s }}
-            </button>
-          </span>,
-
-          <!-- Budget Range -->
-          <span class="break-clause">
-            {{ lang === 'de' ? 'mein Budget liegt bei' : 'with an estimated budget of' }}
-          </span>
-
-          <span class="pills-group">
-            <button
-              v-for="b in budgets"
-              :key="b"
-              type="button"
-              :class="['pill-option', { 'is-active': form.budget === b }]"
-              @click="selectBudget(b)"
-            >
-              {{ b }}
-            </button>
-          </span>
-
-          <!-- Timeline -->
-          <span class="break-clause">
-            {{ lang === 'de' ? 'und am liebsten fertig bis' : 'and ideally completed by' }}
-          </span>
-
-          <span class="slot">
-            <span class="slot__mirror" aria-hidden="true">{{ form.timeline || (lang === 'de' ? 'wann?' : 'timeline / date') }}</span>
-            <input
-              v-model="form.timeline"
-              type="text"
-              class="slot__input"
-              :placeholder="lang === 'de' ? 'wann?' : 'timeline / date'"
-            />
-          </span>.
-
-          <!-- Email -->
-          <span class="break-clause">
-            {{ lang === 'de' ? 'Erreichbar bin ich unter' : 'You can reach me at' }}
-          </span>
-
-          <span
-            :class="['slot', 'slot--mail', { 'is-valid': isEmailValid, 'is-wrong': errors.email }]"
-          >
-            <span class="slot__mirror" aria-hidden="true">{{ form.email || (lang === 'de' ? 'deine@mail.de' : 'your@email.com') }}</span>
-            <input
-              v-model="form.email"
-              type="email"
-              class="slot__input"
-              :placeholder="lang === 'de' ? 'deine@mail.de' : 'your@email.com'"
-              required
-            />
-          </span>.
-        </p>
-
-        <!-- Optional Notes Area -->
-        <div class="notes-section">
-          <div class="notes-label tag-badge">
-            {{ lang === 'de' ? 'UND SONST NOCH? (OPTIONAL)' : 'AND ANYTHING ELSE? (OPTIONAL)' }}
-          </div>
-          <textarea
-            v-model="form.notes"
-            class="notes-textarea font-display"
-            rows="3"
-            :placeholder="lang === 'de' 
-              ? 'Erzähl uns von deinem Projekt, deinen Zielen, Ideen oder deinem Chaos …'
-              : 'Tell me about your project vision, tech requirements, target audience, or ideas …'"
-          ></textarea>
+          <h2 class="contact-title font-display">
+            {{ copy.title }} <span>{{ copy.accent }}</span>
+          </h2>
+          <p class="contact-lede">{{ copy.lede }}</p>
         </div>
 
-        <!-- Submit & Hints Footer -->
-        <div class="submit-bar">
+        <div class="lang-switcher font-mono" aria-label="Language">
           <button
-            type="submit"
-            class="btn-primary"
-            :disabled="isSubmitting"
+            type="button"
+            :class="['lang-btn', { 'is-active': lang === 'en' }]"
+            @click="switchLang('en')"
           >
-            <span v-if="!isSubmitting">
-              {{ lang === 'de' ? 'Anfrage senden' : 'Send Inquiry' }} &rarr;
-            </span>
-            <span v-else class="font-mono">
-              {{ lang === 'de' ? 'Wird gesendet …' : 'Transmitting …' }}
-            </span>
+            EN
           </button>
-
-          <div class="feedback-hints">
-            <p
-              :class="['hint-text font-mono', { 'is-alert': errors.name || errors.email }]"
-            >
-              <template v-if="errors.name || errors.email">
-                ⚠️ {{ lang === 'de' ? 'Bitte fülle Name und gültige E-Mail aus.' : 'Please enter your name and a valid email.' }}
-              </template>
-              <template v-else-if="isEmailValid">
-                ✓ {{ lang === 'de' ? 'E-Mail sieht perfekt aus.' : 'Email is verified and ready.' }}
-              </template>
-              <template v-else>
-                {{ lang === 'de' ? 'Name und E-Mail brauchen wir, damit wir dir antworten können.' : 'Name and email are required so I can reply back.' }}
-              </template>
-            </p>
-
-            <p class="privacy-note font-mono">
-              🔒 {{ lang === 'de' 
-                ? 'Wir nutzen deine Angaben ausschliesslich, um dir zu antworten. Keine Newsletter, kein Spam.' 
-                : 'Your info is used strictly to get in touch. Zero spam guaranteed.' }}
-            </p>
-          </div>
+          <button
+            type="button"
+            :class="['lang-btn', { 'is-active': lang === 'de' }]"
+            @click="switchLang('de')"
+          >
+            DE
+          </button>
         </div>
-      </form>
+      </header>
 
-      <!-- Success Confirmation State -->
-      <div v-else class="success-card">
-        <div class="success-icon">✓</div>
-        <div class="tag-badge">// {{ lang === 'de' ? 'ANFRAGE ERHALTEN' : 'INQUIRY RECEIVED' }}</div>
-        <h3 class="success-title font-display">
-          {{ lang === 'de' ? 'Vielen Dank,' : 'Thank you,' }} {{ submissionSummary.name }}!
-        </h3>
-        <p class="success-desc">
-          {{ lang === 'de'
-            ? 'Deine Nachricht ist direkt in meinem Postfach gelandet. Ich werde mich innerhalb von 24 Stunden bei dir melden.'
-            : 'Your project brief arrived safely in my inbox. I’ll review your specs and reach out within 24 hours.' }}
-        </p>
+      <div class="brief-card">
+        <form v-if="!isSubmitted" @submit.prevent="handleSubmit" novalidate>
+          <div class="field-grid">
+            <label class="field" :class="{ 'has-error': errors.name }">
+              <span class="field-label">{{ copy.name }}</span>
+              <input
+                v-model.trim="form.name"
+                type="text"
+                class="field-input"
+                :placeholder="copy.namePlaceholder"
+                :aria-invalid="errors.name"
+                @input="errors.name = false"
+              />
+              <span v-if="errors.name" class="field-note is-error" aria-live="polite">
+                {{ copy.nameError }}
+              </span>
+            </label>
 
-        <!-- Summary Recap Box -->
-        <div class="summary-box font-mono">
-          <div class="summary-row">
-            <span class="summary-key">SERVICE:</span>
-            <span class="summary-val">{{ submissionSummary.service }}</span>
+            <label class="field">
+              <span class="field-label">{{ copy.company }}</span>
+              <input
+                v-model.trim="form.company"
+                type="text"
+                class="field-input"
+                :placeholder="copy.companyPlaceholder"
+              />
+            </label>
           </div>
-          <div class="summary-row">
-            <span class="summary-key">BUDGET:</span>
-            <span class="summary-val">{{ submissionSummary.budget }}</span>
-          </div>
-          <div class="summary-row">
-            <span class="summary-key">TIMELINE:</span>
-            <span class="summary-val">{{ submissionSummary.timeline || 'Flexible' }}</span>
-          </div>
-          <div class="summary-row">
-            <span class="summary-key">EMAIL:</span>
-            <span class="summary-val">{{ submissionSummary.email }}</span>
-          </div>
-          <div v-if="submissionSummary.notes" class="summary-row">
-            <span class="summary-key">NOTES:</span>
-            <span class="summary-val">{{ submissionSummary.notes }}</span>
-          </div>
-        </div>
 
-        <div class="success-actions">
-          <button class="btn-primary" @click="copySummary">
-            {{ copied ? 'Copied to Clipboard! ✓' : 'Copy Project Summary 📋' }}
-          </button>
-          <button class="btn-outline font-mono" @click="resetForm">
-            {{ lang === 'de' ? 'Neue Anfrage verfassen' : 'Write another inquiry' }}
-          </button>
+          <fieldset class="choice-group">
+            <legend>{{ copy.service }}</legend>
+            <div class="choice-list">
+              <button
+                v-for="service in services"
+                :key="service"
+                type="button"
+                :class="['choice-btn', { 'is-selected': form.service === service }]"
+                :aria-pressed="form.service === service"
+                @click="selectService(service)"
+              >
+                {{ service }}
+              </button>
+            </div>
+          </fieldset>
+
+          <fieldset class="choice-group">
+            <legend>{{ copy.budget }}</legend>
+            <div class="choice-list">
+              <button
+                v-for="budget in budgets"
+                :key="budget"
+                type="button"
+                :class="['choice-btn', { 'is-selected': form.budget === budget }]"
+                :aria-pressed="form.budget === budget"
+                @click="selectBudget(budget)"
+              >
+                {{ budget }}
+              </button>
+            </div>
+          </fieldset>
+
+          <div class="field-grid field-grid--lower">
+            <label class="field">
+              <span class="field-label">{{ copy.timeline }}</span>
+              <input
+                v-model.trim="form.timeline"
+                type="text"
+                class="field-input"
+                :placeholder="copy.timelinePlaceholder"
+              />
+            </label>
+
+            <label class="field" :class="{ 'has-error': errors.email, 'is-valid': isEmailValid }">
+              <span class="field-label">{{ copy.email }}</span>
+              <input
+                v-model.trim="form.email"
+                type="email"
+                class="field-input"
+                :placeholder="copy.emailPlaceholder"
+                :aria-invalid="errors.email"
+                @input="errors.email = false"
+              />
+              <span v-if="errors.email" class="field-note is-error" aria-live="polite">
+                {{ copy.emailError }}
+              </span>
+              <span v-else-if="isEmailValid" class="field-note is-success">{{ copy.emailOk }}</span>
+            </label>
+          </div>
+
+          <label class="field field--notes">
+            <span class="field-label">{{ copy.notes }}</span>
+            <textarea
+              v-model.trim="form.notes"
+              class="field-textarea"
+              rows="3"
+              :placeholder="copy.notesPlaceholder"
+            ></textarea>
+          </label>
+
+          <div class="form-footer">
+            <button type="submit" class="submit-btn" :disabled="isSubmitting">
+              <span v-if="!isSubmitting">{{ copy.submit }} &rarr;</span>
+              <span v-else class="font-mono">{{ copy.sending }}</span>
+            </button>
+            <p class="privacy-note">{{ copy.privacy }}</p>
+            <p v-if="submitError" class="submit-error" aria-live="polite">
+              {{ submitError }}
+              <a :href="mailtoFallback">{{ copy.directEmail }}</a>
+            </p>
+          </div>
+        </form>
+
+        <div v-else class="success-card" aria-live="polite">
+          <div class="success-icon" aria-hidden="true">✓</div>
+          <span class="tag-badge">// {{ copy.successTag }}</span>
+          <h3 class="success-title font-display">
+            {{ copy.successTitle }} {{ submissionSummary.name }}!
+          </h3>
+          <p class="success-desc">{{ copy.successDesc }}</p>
+
+          <div class="summary-box font-mono">
+            <div class="summary-row">
+              <span>{{ copy.summaryService }}</span>
+              <strong>{{ submissionSummary.service }}</strong>
+            </div>
+            <div class="summary-row">
+              <span>{{ copy.summaryBudget }}</span>
+              <strong>{{ submissionSummary.budget }}</strong>
+            </div>
+            <div class="summary-row">
+              <span>{{ copy.summaryTimeline }}</span>
+              <strong>{{ submissionSummary.timeline || copy.flexible }}</strong>
+            </div>
+            <div class="summary-row">
+              <span>{{ copy.summaryEmail }}</span>
+              <strong>{{ submissionSummary.email }}</strong>
+            </div>
+            <div v-if="submissionSummary.notes" class="summary-row">
+              <span>{{ copy.summaryNotes }}</span>
+              <strong>{{ submissionSummary.notes }}</strong>
+            </div>
+          </div>
+
+          <div class="success-actions">
+            <button type="button" class="submit-btn submit-btn--light" @click="copySummary">
+              {{ copied ? copy.copied : copy.copySummary }}
+            </button>
+            <button type="button" class="text-btn font-mono" @click="resetForm">
+              {{ copy.reset }} &rarr;
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -409,326 +447,449 @@ function resetForm() {
   }
 }
 
-.contact-header {
+.contact-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 2.75rem;
+}
+
+/* --------------------------------------------------------------------------
+   Header
+   -------------------------------------------------------------------------- */
+.contact-head {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  margin-bottom: 3.5rem;
+  align-items: flex-start;
+  gap: 2rem;
   flex-wrap: wrap;
-  gap: 1.5rem;
 }
 
-.massive-headline {
-  font-size: clamp(3.2rem, 8.5vw, 8.5rem);
+.head-copy {
+  max-width: 760px;
+}
+
+.contact-title {
+  margin-top: 0.9rem;
+  font-size: clamp(3.4rem, 8vw, 7rem);
   font-weight: 800;
-  line-height: 0.95;
-  letter-spacing: -0.04em;
+  line-height: 0.92;
+  letter-spacing: -0.055em;
   color: var(--ink);
-  margin-top: 0.5rem;
 }
 
-.headline-accent {
+.contact-title span {
   color: var(--brand);
+}
+
+.contact-lede {
+  margin-top: 1.25rem;
+  max-width: 46ch;
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+  line-height: 1.55;
+  color: var(--ink-2);
 }
 
 .lang-switcher {
   display: inline-flex;
   padding: 0.25rem;
-  background: rgba(18, 18, 18, 0.06);
+  border: 1px solid var(--line-strong);
   border-radius: 9999px;
-  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.5);
 }
 
 .lang-btn {
-  padding: 0.35rem 0.85rem;
+  padding: 0.4rem 0.85rem;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  border-radius: 9999px;
-  border: none;
-  background: transparent;
   color: var(--ink-2);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .lang-btn.is-active {
   background: var(--ink);
-  color: #ffffff;
+  color: #fff;
 }
 
-/* 4-Column Quick-Info */
-.quick-info-grid {
+/* --------------------------------------------------------------------------
+   Brief card
+   -------------------------------------------------------------------------- */
+.brief-card {
+  background: #fbfaf6;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  padding: 2.5rem;
+  box-shadow: 0 20px 50px rgba(18, 18, 18, 0.04);
+}
+
+@media (max-width: 640px) {
+  .brief-card {
+    padding: 1.5rem;
+    border-radius: 20px;
+  }
+}
+
+.field-grid {
   display: grid;
-  grid-template-columns: repeat(1, 1fr);
-  gap: 1.5rem;
-  padding: 1.75rem 0;
-  margin-bottom: 4rem;
+  grid-template-columns: 1fr;
+  gap: 1.75rem 2rem;
 }
 
-@media (min-width: 640px) {
-  .quick-info-grid {
-    grid-template-columns: repeat(2, 1fr);
+@media (min-width: 768px) {
+  .field-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (min-width: 1024px) {
-  .quick-info-grid {
-    grid-template-columns: 1.3fr 1.3fr 1.1fr 1fr;
-    gap: 2rem;
-  }
+.field-grid--lower {
+  margin-top: 2.25rem;
 }
 
-.info-cell {
+.field {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.45rem;
+  min-width: 0;
 }
 
-.info-label {
-  color: var(--ink-3);
-}
-
-.info-value {
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--ink);
-  letter-spacing: -0.01em;
-}
-
-.info-link {
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 4px;
-  color: var(--ink);
-  transition: color 0.2s ease;
-}
-
-.info-link:hover {
-  color: var(--brand);
-}
-
-.social-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.85rem;
-}
-
-.social-link {
-  font-size: 0.98rem;
-  font-weight: 600;
-  color: var(--ink);
-  text-decoration: none;
-  border-bottom: 1.5px solid var(--line-strong);
-  transition: all 0.2s ease;
-}
-
-.social-link:hover {
-  color: var(--brand);
-  border-color: var(--brand);
-}
-
-.info-highlight {
+.field-label {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-}
-
-.pulse-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: var(--success);
-  box-shadow: 0 0 8px var(--success);
-}
-
-/* Mad Libs Flowing Paragraph */
-.form-container {
-  max-width: 1100px;
-}
-
-.mad-libs-text {
-  font-size: clamp(1.45rem, 3.1vw, 2.75rem);
-  font-weight: 500;
-  line-height: 1.6;
-  letter-spacing: -0.025em;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
   color: var(--ink);
-  word-break: break-word;
 }
 
-.break-clause {
-  display: inline;
+.field-label::before {
+  content: "";
+  flex: 0 0 11px;
+  width: 11px;
+  height: 11px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M6 0.5V11.5M1.2 3.25L10.8 8.75M10.8 3.25L1.2 8.75' stroke='%233a1fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
 }
 
-.pills-group {
-  display: inline;
-  vertical-align: middle;
-}
-
-/* Notes Textarea */
-.notes-section {
-  margin-top: 3.5rem;
-  padding-top: 2rem;
-  border-top: 1px dashed var(--line-strong);
-}
-
-.notes-label {
-  margin-bottom: 1rem;
-}
-
-.notes-textarea {
+.field-input,
+.field-textarea {
   width: 100%;
-  border: 1px solid var(--line-strong);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.4);
-  padding: 1.25rem 1.5rem;
-  font-size: 1.2rem;
-  line-height: 1.5;
+  font-family: var(--font-display);
+  font-size: 1.18rem;
   color: var(--ink);
+  background: transparent;
   outline: none;
-  resize: vertical;
-  transition: all 0.25s ease;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
-.notes-textarea:focus {
-  border-color: var(--brand);
-  background: #ffffff;
-  box-shadow: 0 8px 30px rgba(58, 31, 255, 0.08);
+.field-input {
+  padding: 0.5rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
 }
 
-.notes-textarea::placeholder {
+.field-input::placeholder,
+.field-textarea::placeholder {
   color: var(--ink-3);
   font-style: italic;
   font-weight: 400;
 }
 
-/* Submit bar */
-.submit-bar {
-  margin-top: 3.5rem;
-  display: flex;
-  align-items: flex-start;
-  gap: 2.5rem;
-  flex-wrap: wrap;
+.field-input:focus {
+  border-color: var(--brand);
+  box-shadow: 0 1px 0 var(--brand);
 }
 
-.feedback-hints {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  max-width: 460px;
+.field.has-error .field-input {
+  border-color: var(--hot);
+  box-shadow: 0 1px 0 var(--hot);
 }
 
-.hint-text {
-  font-size: 12px;
-  color: var(--ink-2);
-  transition: color 0.2s ease;
+.field.is-valid .field-input {
+  border-color: var(--success);
 }
 
-.hint-text.is-alert {
+.field-note {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.field-note.is-error {
   color: var(--hot);
+}
+
+.field-note.is-success {
+  color: var(--success);
+}
+
+.choice-group {
+  margin: 2.25rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice-group legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.choice-group legend::before {
+  content: "";
+  flex: 0 0 11px;
+  width: 11px;
+  height: 11px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M6 0.5V11.5M1.2 3.25L10.8 8.75M10.8 3.25L1.2 8.75' stroke='%233a1fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.choice-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.choice-btn {
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 9999px;
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.choice-btn:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.choice-btn.is-selected {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+  box-shadow: 0 6px 18px var(--brand-glow);
+}
+
+.choice-btn:focus-visible,
+.lang-btn:focus-visible,
+.submit-btn:focus-visible,
+.text-btn:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+
+.field--notes {
+  margin-top: 2.25rem;
+}
+
+.field-textarea {
+  min-height: 110px;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.field-textarea:focus {
+  border-color: var(--brand);
+  box-shadow: 0 8px 30px rgba(58, 31, 255, 0.08);
+}
+
+.form-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.submit-btn {
+  padding: 0.95rem 2rem;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1rem;
   font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.submit-btn:hover:not(:disabled) {
+  background: var(--brand);
+  box-shadow: 0 10px 30px var(--brand-glow);
+  transform: translateY(-1px);
+}
+
+.submit-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.submit-btn--light {
+  background: var(--brand);
 }
 
 .privacy-note {
+  max-width: 34ch;
+  font-family: var(--font-mono);
   font-size: 11px;
+  line-height: 1.5;
   color: var(--ink-3);
-  line-height: 1.4;
 }
 
-/* Success Card */
+.submit-error {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--hot);
+}
+
+.submit-error a {
+  color: var(--hot);
+  text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   Success state
+   -------------------------------------------------------------------------- */
 .success-card {
-  background: #ffffff;
-  border: 1.5px solid var(--line-strong);
-  border-radius: 32px;
-  padding: 3rem 2rem;
-  max-width: 680px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
-  animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  max-width: 640px;
+  animation: success-in 0.45s var(--ease-out) both;
 }
 
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes success-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .success-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--brand-light);
-  color: var(--brand);
-  font-size: 24px;
-  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 1.5rem;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 1.25rem;
+  border-radius: 50%;
+  background: var(--brand-light);
+  color: var(--brand);
+  font-size: 22px;
+  font-weight: 700;
 }
 
 .success-title {
+  margin: 0.9rem 0 0.75rem;
   font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 800;
-  letter-spacing: -0.03em;
-  margin: 0.5rem 0 1rem;
+  letter-spacing: -0.035em;
+  color: var(--ink);
 }
 
 .success-desc {
-  font-size: 1.15rem;
-  line-height: 1.5;
-  color: var(--ink-2);
   margin-bottom: 2rem;
+  max-width: 48ch;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: var(--ink-2);
 }
 
 .summary-box {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 1.25rem 1.5rem;
-  margin-bottom: 2rem;
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 0.55rem;
+  margin-bottom: 2rem;
+  padding: 1.25rem 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
   font-size: 12px;
 }
 
 .summary-row {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
   gap: 1rem;
 }
 
-.summary-key {
+.summary-row span {
   color: var(--ink-3);
-  font-weight: 600;
 }
 
-.summary-val {
+.summary-row strong {
   color: var(--ink);
-  font-weight: 700;
   text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .success-actions {
   display: flex;
-  gap: 1rem;
+  align-items: center;
+  gap: 1.25rem;
   flex-wrap: wrap;
 }
 
-.btn-outline {
-  padding: 0.9rem 1.6rem;
-  border-radius: 9999px;
-  border: 1.5px solid var(--line-strong);
+.text-btn {
+  border: 0;
   background: transparent;
-  color: var(--ink);
-  font-size: 12px;
+  color: var(--ink-2);
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease;
 }
 
-.btn-outline:hover {
-  border-color: var(--ink);
-  background: rgba(18, 18, 18, 0.05);
+.text-btn:hover {
+  color: var(--brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .success-card {
+    animation: none;
+  }
 }
 </style>

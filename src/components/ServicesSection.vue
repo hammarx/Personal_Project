@@ -136,7 +136,6 @@ const philosophies = [
   max-width: 1240px;
   margin: 0 auto;
   padding: 6rem 1.5rem;
-  border-top: 1px solid var(--line);
 }
 
 @media (min-width: 768px) {
